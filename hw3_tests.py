@@ -1,8 +1,8 @@
 import data
 import build_data
 import unittest
-
-
+import hw3
+import county_demographics
 # These two values are defined to support testing below. The
 # data within these structures should not be modified. Doing
 # so will affect later tests.
@@ -176,34 +176,110 @@ reduced_data = [
     ]
 
 class TestCases(unittest.TestCase):
-    pass
+    #test population total
+    def test_population_total_empty(self):
+        self.assertEqual(hw3.population_total([]), 0)
+    
+    def test_population_total_single_county(self):
+        self.assertEqual(hw3.population_total([reduced_data[2]]), 279083)
+        
+    def test_population_total_reduced_dataset(self):
+        self.assertEqual(hw3.population_total(reduced_data),655813)
+        
+    def test_full_dataset(self):
+        self.assertEqual(hw3.population_total(full_data),318857056)
 
-    # Part 1
-    # test population_total
+    #test filter by state
+    def test_CA_reduced_data(self):
+        self.assertEqual(hw3.filter_by_state(reduced_data,"CA"),[reduced_data[2], reduced_data[3]])
+        
+    def test_WY_reduced_data(self):
+        self.assertEqual(hw3.filter_by_state(reduced_data,"WY"), [reduced_data[6]])
+        
+    def test_CA_fulldata(self):
+        result = hw3.filter_by_state(full_data, "CA")
+        self.assertEqual(len(result), 58)
+        self.assertEqual(hw3.population_total(result), 38802500)
+    
+    #test population by and/or bellow
+    def test_population_by_education(self):
+        result = hw3.population_by_education([reduced_data[2]],"Bachelor's Degree or Higher")
+        self.assertAlmostEqual(result, 87911.145)
+    
+    def test_population_by_ethnicity(self):
+        result = hw3.population_by_ethnicity([reduced_data[2]], 'Two or More Races')
+        self.assertAlmostEqual(result, 9488.822)
+    
+    def test_population_by_ethnicity_entire_dataset(self):
+        result = hw3.population_by_ethnicity(reduced_data, 'Two or More Races')
+        self.assertAlmostEqual(result, 23613.951)
+        
+    def test_population_by__poverty_level(self):
+        result = hw3.population_below_poverty_level(reduced_data)
+        self.assertAlmostEqual(result, 107711.714)
+    #caculate percentage
+    def text_percent_by_education(self):
+        result = hw3.percent_by_education([reduced_data[2]], "Bachelor's Degree or Higher")
+        self.assertAlmostEqual(result, 31.5)
 
-    # Part 2
-    # test filter_by_state
+    def percent_by_ethnicity(self):
+        result = hw3.percent_by_ethnicity(reduced_data[2:4], 'Hispanic or Latino')
+        self.assertAlmostEqual(result, 26.0522)
 
-    # Part 3
-    # test population_by_education
-    # test population_by_ethnicity
-    # test population_below_poverty_level
+    def percent_below_poverty_level(self):
+        self.assertEqual(hw3.percent_below_poverty_level([]), 0)
+        
+    #greater or less then 
 
-    # Part 4
-    # test percent_by_education
-    # test percent_by_ethnicity
-    # test percent_below_poverty_level
+    def test_education_greater_than_normal(self):
+        result = hw3.education_greater_than(reduced_data, "Bachelor's Degree or Higher", 30)
+        self.assertEqual(result, [reduced_data[2], reduced_data[3]])   # SLO, Yolo
 
-    # Part 5
-    # test education_greater_than
-    # test education_less_than
-    # test ethnicity_greater_than
-    # test ethnicity_less_than
-    # test below_poverty_level_greater_than
-    # test below_poverty_level_less_than
+    def test_education_greater_than_equal_threshold(self):
+        result = hw3.education_greater_than([reduced_data[2]], "Bachelor's Degree or Higher", 31.5)
+        self.assertEqual(result, [])
 
+    def test_education_less_than_normal(self):
+        result = hw3.education_less_than(reduced_data, "Bachelor's Degree or Higher", 15)
+        self.assertEqual(result, [reduced_data[1]])   # Crawford
 
+    def test_education_less_than_equal_threshold(self):
+        result = hw3.education_less_than([reduced_data[2]], "Bachelor's Degree or Higher", 31.5)
+        self.assertEqual(result, [])
 
+    # ---------- Part 5: ethnicity ----------
+
+    def test_ethnicity_greater_than_normal(self):
+        result = hw3.ethnicity_greater_than(reduced_data, 'Hispanic or Latino', 20)
+        self.assertEqual(result, [reduced_data[2], reduced_data[3]])   # SLO, Yolo
+
+    def test_ethnicity_greater_than_equal_threshold(self):
+        result = hw3.ethnicity_greater_than([reduced_data[3]], 'Hispanic or Latino', 31.5)
+        self.assertEqual(result, [])
+
+    def test_ethnicity_less_than_normal(self):
+        result = hw3.ethnicity_less_than(reduced_data, 'Hispanic or Latino', 5)
+        self.assertEqual(result, [reduced_data[0], reduced_data[6]])   # Autauga, Weston
+
+    def test_ethnicity_less_than_equal_threshold(self):
+        result = hw3.ethnicity_less_than([reduced_data[2]], 'Hispanic or Latino', 22.0)
+        self.assertEqual(result, [])
+
+    # ---------- Part 5: poverty ----------
+
+    def test_below_poverty_level_greater_than_normal(self):
+        result = hw3.below_poverty_level_greater_than(reduced_data, 19)
+        self.assertEqual(result, [reduced_data[1], reduced_data[3]])   # Crawford, Yolo
+
+    def test_below_poverty_level_greater_than_equal_threshold(self):
+        self.assertEqual(hw3.below_poverty_level_greater_than([reduced_data[6]], 11.2), [])
+
+    def test_below_poverty_level_less_than_normal(self):
+        result = hw3.below_poverty_level_less_than(reduced_data, 13)
+        self.assertEqual(result, [reduced_data[0], reduced_data[6]])   # Autauga, Weston
+
+    def test_below_poverty_level_less_than_equal_threshold(self):
+        self.assertEqual(hw3.below_poverty_level_less_than([reduced_data[6]], 11.2), [])
+    
 if __name__ == '__main__':
     unittest.main()
-
